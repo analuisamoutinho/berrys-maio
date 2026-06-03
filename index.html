@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berry's Analytics — Dashboard Estratégico</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul:#22A8D6; --azul-escuro:#06304F; --azul-gelo:#DDF5FB;
+  --branco:#FFFFFF; --cinza-bg:#F0F6FA; --cinza-borda:#DDE8EF;
+  --texto:#06304F; --texto-suave:#5A7A8C;
+  --verde:#00B87C; --vermelho:#E8385A; --laranja:#F07A2A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--cinza-bg);font-family:'Montserrat',sans-serif;color:var(--texto);}
+
+/* HEADER */
+header{background:var(--branco);border-bottom:3px solid var(--azul);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:68px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(6,48,79,0.07);}
+.logo-pill{background:var(--azul);border-radius:10px;padding:7px 14px;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:#fff;}
+.logo-area{display:flex;align-items:center;gap:14px;}
+.logo-main{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:4px;color:var(--azul-escuro);}
+.logo-sub{font-size:9px;font-weight:700;letter-spacing:3px;color:var(--texto-suave);}
+.header-mid{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--texto-suave);text-transform:uppercase;}
+.period-badge{background:var(--azul);color:#fff;border-radius:20px;padding:6px 18px;font-size:11px;font-weight:800;letter-spacing:2px;}
+
+/* TABS */
+.tab-nav{background:var(--branco);border-bottom:2px solid var(--cinza-borda);padding:0 40px;display:flex;gap:4px;position:sticky;top:68px;z-index:150;box-shadow:0 2px 6px rgba(6,48,79,0.04);}
+.tab-btn{padding:14px 22px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .2s,border-color .2s;}
+.tab-btn:hover{color:var(--azul);}
+.tab-btn.active{color:var(--azul);border-bottom-color:var(--azul);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+main{padding:32px 40px;max-width:1380px;margin:0 auto;}
+
+/* SECTION */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:4px;color:var(--azul);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:2px;background:var(--cinza-borda);border-radius:2px;}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px;}
+.kpi-card{background:var(--branco);border-radius:14px;padding:20px 22px;border:1.5px solid var(--cinza-borda);position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(6,48,79,0.05);transition:transform .2s,box-shadow .2s;}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(34,168,214,0.15);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--azul);}
+.kpi-card.green::before{background:var(--verde);}
+.kpi-card.red::before{background:var(--vermelho);}
+.kpi-card.orange::before{background:var(--laranja);}
+.kpi-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);margin-bottom:8px;}
+.kpi-value{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px;color:var(--azul);line-height:1;}
+.kpi-value.green{color:var(--verde);}
+.kpi-value.red{color:var(--vermelho);}
+.kpi-value.orange{color:var(--laranja);}
+.kpi-sub{font-size:11px;color:var(--texto-suave);margin-top:6px;}
+
+/* PÓDIO */
+.podio-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.podio-card{background:var(--branco);border-radius:14px;padding:22px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;position:relative;}
+.podio-card.first{border-color:var(--azul);border-width:2px;}
+.podio-ribbon{position:absolute;top:-1px;right:16px;background:var(--azul);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;padding:3px 12px 5px;border-radius:0 0 8px 8px;}
+.podio-rank{font-size:9px;font-weight:800;letter-spacing:3px;color:var(--texto-suave);text-transform:uppercase;}
+.podio-nome{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:var(--azul-escuro);}
+.podio-fat{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--azul);letter-spacing:1px;}
+.podio-ating{font-size:11px;font-weight:800;color:var(--verde);}
+
+/* PANELS */
+.grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.grid-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:24px;}
+.panel{background:var(--branco);border-radius:14px;padding:24px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);}
+.panel-full{background:var(--branco);border-radius:14px;padding:24px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);margin-bottom:24px;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:var(--azul-escuro);margin-bottom:20px;}
+
+/* BARS */
+.bar-chart{display:flex;flex-direction:column;gap:13px;}
+.bar-item{display:flex;flex-direction:column;gap:5px;}
+.bar-header{display:flex;justify-content:space-between;align-items:center;}
+.bar-name{font-size:11px;font-weight:700;color:var(--texto);}
+.bar-val{font-size:12px;font-weight:800;color:var(--azul);}
+.bar-track{background:var(--cinza-borda);border-radius:4px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.fill-blue{background:linear-gradient(90deg,#1890B8,var(--azul));}
+.fill-green{background:linear-gradient(90deg,#009962,var(--verde));}
+.fill-red{background:linear-gradient(90deg,#b5213a,var(--vermelho));}
+.fill-orange{background:linear-gradient(90deg,#c05a10,var(--laranja));}
+
+/* TABLES */
+.scroll-x{overflow-x:auto;}
+.scrollbar-hint{font-size:10px;color:var(--texto-suave);text-align:right;margin-bottom:6px;}
+.cross-table{width:100%;border-collapse:collapse;font-size:11px;}
+.cross-table th{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);padding:8px 10px;border-bottom:2px solid var(--cinza-borda);text-align:right;white-space:nowrap;background:var(--cinza-bg);}
+.cross-table th:first-child{text-align:left;}
+.cross-table td{padding:10px 10px;text-align:right;border-bottom:1px solid var(--cinza-borda);vertical-align:middle;font-weight:500;color:var(--texto);}
+.cross-table td:first-child{text-align:left;font-weight:700;font-size:12px;}
+.cross-table tr:hover td{background:#EEF6FB;}
+.cross-table tr:last-child td{border-bottom:none;}
+
+.unit-table{width:100%;border-collapse:collapse;}
+.unit-table th{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);text-align:left;padding:8px 12px;border-bottom:2px solid var(--cinza-borda);background:var(--cinza-bg);white-space:nowrap;}
+.unit-table td{padding:10px 12px;font-size:12px;font-weight:500;border-bottom:1px solid var(--cinza-borda);vertical-align:middle;color:var(--texto);}
+.unit-table tr:last-child td{border-bottom:none;}
+.unit-table tr:hover td{background:#EEF6FB;}
+
+/* BADGES */
+.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;}
+.badge-green{background:#E5F7F0;color:var(--verde);}
+.badge-red{background:#FDEEF2;color:var(--vermelho);}
+.badge-blue{background:#E5F4FA;color:var(--azul);}
+.badge-orange{background:#FEF3EA;color:var(--laranja);}
+.badge-gray{background:var(--cinza-bg);color:var(--texto-suave);}
+
+/* INSIGHTS */
+.insights-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.insight-card{background:var(--branco);border-radius:14px;padding:20px 22px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);transition:box-shadow .2s;}
+.insight-card:hover{box-shadow:0 6px 20px rgba(34,168,214,0.12);}
+.insight-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.insight-icon{font-size:22px;line-height:1;}
+.insight-unit{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--azul-escuro);}
+.insight-tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;}
+.tag-ok{background:#E5F7F0;color:var(--verde);}
+.tag-warn{background:#FDEEF2;color:var(--vermelho);}
+.tag-alert{background:#FEF3EA;color:var(--laranja);}
+.insight-text{font-size:11.5px;line-height:1.65;color:var(--texto-suave);margin-bottom:12px;}
+.insight-metric{display:flex;gap:14px;flex-wrap:wrap;}
+.im-item{display:flex;flex-direction:column;gap:2px;}
+.im-label{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);}
+.im-value{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;}
+
+/* DOTS */
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.dot-green{background:var(--verde);}.dot-red{background:var(--vermelho);}.dot-orange{background:var(--laranja);}.dot-blue{background:var(--azul);}.dot-gray{background:var(--cinza-borda);}
+
+/* PROGRESS */
+.prog-wrap{width:80px;background:var(--cinza-borda);border-radius:4px;height:6px;display:inline-block;vertical-align:middle;margin-left:6px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;display:block;}
+
+/* PLANO DE AÇÃO */
+.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:24px;}
+.action-card{background:var(--branco);border-radius:14px;padding:22px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);}
+.action-card.priority{border-left:4px solid var(--vermelho);}
+.action-card.medium{border-left:4px solid var(--laranja);}
+.action-card.low{border-left:4px solid var(--azul);}
+.action-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.action-icon{font-size:20px;}
+.action-unit{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--azul-escuro);}
+.action-priority{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:2px 10px;border-radius:20px;}
+.prio-high{background:#FDEEF2;color:var(--vermelho);}
+.prio-med{background:#FEF3EA;color:var(--laranja);}
+.prio-low{background:#E5F4FA;color:var(--azul);}
+.action-items{display:flex;flex-direction:column;gap:8px;}
+.action-item{display:flex;gap:10px;align-items:flex-start;}
+.action-bullet{width:6px;height:6px;border-radius:50%;background:var(--azul);margin-top:5px;flex-shrink:0;}
+.action-bullet.red{background:var(--vermelho);}
+.action-bullet.orange{background:var(--laranja);}
+.action-text{font-size:12px;line-height:1.6;color:var(--texto-suave);}
+.action-kpi-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+.action-kpi{background:var(--cinza-bg);border-radius:8px;padding:6px 12px;font-size:10px;}
+.action-kpi-label{font-weight:700;color:var(--texto-suave);letter-spacing:1px;text-transform:uppercase;}
+.action-kpi-val{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;}
+
+/* REDE ACTION */
+.rede-action{background:var(--branco);border-radius:14px;padding:24px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);margin-bottom:24px;border-top:4px solid var(--azul);}
+
+/* ESTRUTURA TRÁFEGO */
+.trafego-header{background:linear-gradient(135deg,var(--azul-escuro),#0a4a7a);border-radius:14px;padding:28px 32px;margin-bottom:24px;color:#fff;}
+.trafego-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;margin-bottom:6px;}
+.trafego-sub{font-size:12px;opacity:.7;letter-spacing:1px;}
+
+.budget-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.budget-card{background:var(--branco);border-radius:14px;padding:18px 20px;border:1.5px solid var(--cinza-borda);box-shadow:0 2px 8px rgba(6,48,79,0.05);position:relative;overflow:hidden;}
+.budget-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;}
+.budget-card.camp::before{background:var(--azul);}
+.budget-card.visit::before{background:var(--verde);}
+.budget-card.l2p1::before{background:var(--laranja);}
+.budget-card.flex::before{background:#9B59B6;}
+.budget-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);margin-bottom:6px;}
+.budget-value{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:var(--azul-escuro);}
+.budget-day{font-size:11px;color:var(--texto-suave);margin-top:2px;}
+.budget-desc{font-size:11px;color:var(--texto-suave);margin-top:8px;line-height:1.5;}
+
+.trafego-table{width:100%;border-collapse:collapse;}
+.trafego-table th{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--texto-suave);padding:10px 12px;border-bottom:2px solid var(--cinza-borda);text-align:left;background:var(--cinza-bg);white-space:nowrap;}
+.trafego-table td{padding:11px 12px;font-size:12px;border-bottom:1px solid var(--cinza-borda);vertical-align:middle;color:var(--texto);}
+.trafego-table tr:hover td{background:#EEF6FB;}
+.trafego-table tr:last-child td{border-bottom:none;}
+.trafego-table td.num{text-align:right;font-weight:700;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.5px;}
+.t-row-moc td{background:#EEF6FB!important;}
+.t-row-special td{background:#FFF8F2!important;}
+
+.tier-badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
+.tier-5k{background:#E5F4FA;color:var(--azul);}
+.tier-2k{background:#E5F7F0;color:var(--verde);}
+.tier-15k{background:#FEF3EA;color:var(--laranja);}
+.tier-1k{background:var(--cinza-bg);color:var(--texto-suave);}
+.tier-700{background:#FEF3EA;color:var(--laranja);}
+.tier-600{background:#FDEEF2;color:var(--vermelho);}
+.tier-spec{background:#F3EEF9;color:#9B59B6;}
+
+.legend-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--cinza-borda);}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--texto-suave);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+
+/* ROAS TREND */
+.roas-trend{display:flex;align-items:center;gap:6px;margin-top:8px;}
+.trend-arrow{font-size:16px;}
+.trend-text{font-size:11px;font-weight:700;}
+
+footer{background:var(--azul-escuro);padding:20px 40px;text-align:center;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:1.5px;margin-top:20px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.kpi-card,.panel,.insight-card,.panel-full,.podio-card,.action-card,.budget-card{animation:fadeUp .4s ease both;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-pill">BERRY'S</div>
+    <div>
+      <div class="logo-main">ANALYTICS</div>
+      <div class="logo-sub">Dashboard de Franquias</div>
+    </div>
+  </div>
+  <div class="header-mid">Meta Ads × Faturamento — Cruzamento Estratégico</div>
+  <div class="period-badge">MAIO / 2026</div>
+</header>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('analise')">📊 Análise Maio</button>
+  <button class="tab-btn" onclick="showTab('plano')">🎯 Plano de Ação</button>
+  <button class="tab-btn" onclick="showTab('trafego')">📅 Estrutura de Tráfego — Junho</button>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════ ABA 1 — ANÁLISE ═══ -->
+<div id="tab-analise" class="tab-pane active">
+
+<div class="section-title">Visão Consolidada — Maio/2026</div>
+<div class="kpi-row">
+  <div class="kpi-card"><div class="kpi-label">Invest. Total Meta Ads</div><div class="kpi-value">R$ 23k</div><div class="kpi-sub">16 unidades + Berry's BR</div></div>
+  <div class="kpi-card"><div class="kpi-label">Impressões Totais</div><div class="kpi-value">5.05M</div><div class="kpi-sub">Alcance combinado</div></div>
+  <div class="kpi-card orange">
+    <div class="kpi-label">ROAS Berry's MOC</div>
+    <div class="kpi-value orange">3.53x</div>
+    <div class="roas-trend"><span class="trend-arrow">📉</span><span class="trend-text" style="color:var(--vermelho)">Q1/26 era >5x — meta: 6x</span></div>
+  </div>
+  <div class="kpi-card"><div class="kpi-label">Faturamento MOC (2 lojas)</div><div class="kpi-value">R$ 615k</div><div class="kpi-sub">R$451k + R$164k · Meta R$660k</div></div>
+  <div class="kpi-card red"><div class="kpi-label">Pixels sem conversão</div><div class="kpi-value red">13</div><div class="kpi-sub">unidades com ROAS zero</div></div>
+</div>
+
+<div class="section-title">🏆 Pódio — % de Meta (entre unidades com Meta Ads)</div>
+<div class="podio-row">
+  <div class="podio-card first">
+    <div class="podio-ribbon">1°</div>
+    <div class="podio-rank">Campeão</div>
+    <div class="podio-nome">MONTES CLAROS SHOPPING</div>
+    <div class="podio-fat">R$ 164.773</div>
+    <div class="podio-ating">103% da meta</div>
+    <div style="font-size:10px;color:var(--texto-suave)">Meta R$160k · 5.626 vendas · TM R$29,29</div>
+    <div style="margin-top:6px"><span class="badge badge-blue">Berry's MOC</span></div>
+  </div>
+  <div class="podio-card">
+    <div class="podio-ribbon">2°</div>
+    <div class="podio-rank">Vice</div>
+    <div class="podio-nome">LUIZ EDUARDO MAGALHÃES</div>
+    <div class="podio-fat">R$ 119.049</div>
+    <div class="podio-ating">99% da meta</div>
+    <div style="font-size:10px;color:var(--texto-suave)">Meta R$120k · 2.358 vendas · TM R$50,49</div>
+    <div style="margin-top:6px"><span class="badge badge-blue">ATIVO</span></div>
+  </div>
+  <div class="podio-card">
+    <div class="podio-ribbon">3°</div>
+    <div class="podio-rank">Bronze</div>
+    <div class="podio-nome">PIRAPORA</div>
+    <div class="podio-fat">R$ 87.209</div>
+    <div class="podio-ating">87% da meta</div>
+    <div style="font-size:10px;color:var(--texto-suave)">Meta R$100k · 2.081 vendas · TM R$42,21</div>
+    <div style="margin-top:6px"><span class="badge badge-blue">ATIVO</span></div>
+  </div>
+</div>
+
+<div class="grid-2col">
+  <div class="panel">
+    <div class="panel-title">📊 Investimento Realizado vs. Contratado</div>
+    <div class="bar-chart" id="inv-chart"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">🎣 Hook Rate × Hold Rate</div>
+    <div class="bar-chart" id="hook-chart"></div>
+  </div>
+</div>
+
+<div class="panel-full">
+  <div class="panel-title">🔀 Tabela Cruzada — Meta Ads × Faturamento</div>
+  <div class="scrollbar-hint">← deslize para ver todas as colunas →</div>
+  <div class="scroll-x">
+    <table class="cross-table">
+      <thead><tr>
+        <th>UNIDADE</th><th>INVEST.</th><th>IMPRESSÕES</th><th>CTR</th><th>CPC</th><th>CPM</th>
+        <th>HOOK%</th><th>HOLD%</th><th>FREQ.</th><th>COMPRAS</th><th>ROAS</th>
+        <th>FATUR. LOJA</th><th>META</th><th>ATING.%</th><th>DIAGNÓSTICO</th>
+      </tr></thead>
+      <tbody id="cross-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section-title">💡 Insights por Unidade</div>
+<div class="insights-grid" id="insights-grid"></div>
+
+<div class="panel-full">
+  <div class="panel-title">🎯 Mapa de Eficiência — CTR × % Atingimento de Meta</div>
+  <canvas id="scatter-canvas" height="300" style="width:100%;display:block;border-radius:8px;overflow:hidden"></canvas>
+  <div style="margin-top:12px;font-size:11px;color:var(--texto-suave);line-height:1.7">
+    <strong style="color:var(--texto)">Como ler:</strong> Eixo X = CTR (%). Eixo Y = % atingimento da meta de faturamento. Bolhas maiores = maior investimento. <strong style="color:var(--verde)">Quadrante superior-direito</strong> = CTR alto + bate meta. CTR alto com meta baixa indica problema de conversão na loja física, não nos anúncios.
+  </div>
+</div>
+
+<div class="panel-full">
+  <div class="panel-title">📋 Ranking — Unidades Berry's Brasil (Maio/2026)</div>
+  <div class="scroll-x">
+    <table class="unit-table">
+      <thead><tr>
+        <th>#</th><th>UNIDADE</th><th>FATURAMENTO</th><th>META</th><th>ATING.%</th>
+        <th>VENDAS</th><th>TICKET MÉDIO</th><th>INVEST. CONTRAT.</th><th>STATUS</th>
+      </tr></thead>
+      <tbody id="ranking-body"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /tab-analise -->
+
+<!-- ═══════════════════════════════════════════ ABA 2 — PLANO ═══ -->
+<div id="tab-plano" class="tab-pane">
+
+<div class="section-title">🎯 Plano de Ação — Junho/2026</div>
+
+<!-- Ação Rede toda -->
+<div class="rede-action">
+  <div style="display:flex;align-items:flex-start;gap:14px;">
+    <span style="font-size:28px">🌐</span>
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--azul-escuro);margin-bottom:4px;">AÇÃO PARA TODA A REDE</div>
+      <div class="insight-tag tag-ok" style="margin-bottom:12px;">PRIORIDADE ALTA · TODAS AS UNIDADES</div>
+      <div style="font-size:13px;font-weight:700;color:var(--texto);margin-bottom:8px;">Padronização e Teste de Criativos Unificados</div>
+      <div style="font-size:12px;line-height:1.7;color:var(--texto-suave);margin-bottom:14px;">
+        Testar os <strong style="color:var(--texto)">mesmos criativos</strong> para todos os objetivos de campanha (conversão, tráfego, visitas ao perfil).
+        Isso permitirá analisar comparativamente Hook Rate, CPM, CTR e Hold Rate entre objetivos — identificando qual tipo de entrega potencializa cada métrica de forma isolada.
+        Atualmente cada objetivo usa criativos distintos, o que impede isolar o efeito do criativo vs. o efeito do objetivo.
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="background:var(--cinza-bg);border-radius:8px;padding:8px 14px;">
+          <div class="im-label">MÉTRICAS A MONITORAR</div>
+          <div style="font-size:12px;font-weight:600;color:var(--texto);margin-top:4px;">Hook Rate · CPM · CTR · Hold Rate</div>
+        </div>
+        <div style="background:var(--cinza-bg);border-radius:8px;padding:8px 14px;">
+          <div class="im-label">DURAÇÃO DO TESTE</div>
+          <div style="font-size:12px;font-weight:600;color:var(--texto);margin-top:4px;">Mínimo 7–14 dias por criativo</div>
+        </div>
+        <div style="background:var(--cinza-bg);border-radius:8px;padding:8px 14px;">
+          <div class="im-label">CRITÉRIO DE AVALIAÇÃO</div>
+          <div style="font-size:12px;font-weight:600;color:var(--texto);margin-top:4px;">CTR ≥ 1.5% · Hook ≥ 15%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="action-grid">
+
+  <!-- MOC -->
+  <div class="action-card priority">
+    <div class="action-header">
+      <span class="action-icon">🏆</span>
+      <div>
+        <div class="action-unit">BERRY'S MOC</div>
+        <span class="action-priority prio-high">URGENTE</span>
+      </div>
+    </div>
+    <div class="action-items">
+      <div class="action-item">
+        <div class="action-bullet red"></div>
+        <div class="action-text"><strong>Trocar campanha de vendas visando reduzir custo por compra.</strong> O ROAS caiu de >5x no Q1/26 para 3.53x — o CPA subiu de ~R$8–10 para R$13,88. Meta: ROAS ≥ 6x.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet red"></div>
+        <div class="action-text">Renovar criativos com urgência: frequência 6.6x indica saturação total de audiência. Público atual já viu os anúncios em média 6–7 vezes.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet red"></div>
+        <div class="action-text">Revisar segmentação de público — expandir ou criar novos lookalikes para combater o esgotamento.</div>
+      </div>
+    </div>
+    <div class="action-kpi-row">
+      <div class="action-kpi"><div class="action-kpi-label">ROAS ATUAL</div><div class="action-kpi-val" style="color:var(--vermelho)">3.53x</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">ROAS Q1/26</div><div class="action-kpi-val" style="color:var(--verde)">>5x</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">META ROAS</div><div class="action-kpi-val" style="color:var(--azul)">≥ 6x</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">FREQ.</div><div class="action-kpi-val" style="color:var(--vermelho)">6.6x</div></div>
+    </div>
+  </div>
+
+  <!-- Balneário -->
+  <div class="action-card priority">
+    <div class="action-header">
+      <span class="action-icon">🚨</span>
+      <div>
+        <div class="action-unit">BERRY'S BALNEÁRIO</div>
+        <span class="action-priority prio-high">URGENTE</span>
+      </div>
+    </div>
+    <div class="action-items">
+      <div class="action-item">
+        <div class="action-bullet red"></div>
+        <div class="action-text"><strong>Testar criativos com pegada diferente.</strong> CTR de 0.07% está muito abaixo do mínimo aceitável (1%). O criativo atual não ressoa com o público premium de Balneário.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet red"></div>
+        <div class="action-text">Explorar abordagem aspiracional/lifestyle — o público de Camboriú responde a estética elevada. Evitar criativos genéricos de produto.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet red"></div>
+        <div class="action-text">CPC de R$6,33 é insustentável. Com R$29/dia, o orçamento gera menos de 5 cliques diários.</div>
+      </div>
+    </div>
+    <div class="action-kpi-row">
+      <div class="action-kpi"><div class="action-kpi-label">CTR ATUAL</div><div class="action-kpi-val" style="color:var(--vermelho)">0.07%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">META CTR</div><div class="action-kpi-val" style="color:var(--azul)">≥ 1.5%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">CPC</div><div class="action-kpi-val" style="color:var(--vermelho)">R$6,33</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">ATING.</div><div class="action-kpi-val" style="color:var(--vermelho)">46%</div></div>
+    </div>
+  </div>
+
+  <!-- LEM -->
+  <div class="action-card medium">
+    <div class="action-header">
+      <span class="action-icon">📈</span>
+      <div>
+        <div class="action-unit">BERRY'S LEM</div>
+        <span class="action-priority prio-med">MELHORIA</span>
+      </div>
+    </div>
+    <div class="action-items">
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text"><strong>Melhorar CTR e Hook Rate.</strong> CTR de 0.37% e hook de 2.79% são os piores criativos ativos da rede — mesmo a loja batendo quase 100% da meta por força própria.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text">Testar novos formatos de vídeo com abertura mais impactante (primeiros 3 segundos). Hook rate abaixo de 3% significa que 97% das pessoas passam sem parar.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text">Com 99% da meta sem depender dos anúncios, há potencial de superar 120% com criativos mais eficientes.</div>
+      </div>
+    </div>
+    <div class="action-kpi-row">
+      <div class="action-kpi"><div class="action-kpi-label">CTR ATUAL</div><div class="action-kpi-val" style="color:var(--vermelho)">0.37%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">HOOK</div><div class="action-kpi-val" style="color:var(--vermelho)">2.79%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">ATING.</div><div class="action-kpi-val" style="color:var(--verde)">99%</div></div>
+    </div>
+  </div>
+
+  <!-- Águas Claras -->
+  <div class="action-card medium">
+    <div class="action-header">
+      <span class="action-icon">💎</span>
+      <div>
+        <div class="action-unit">BERRY'S ÁGUAS CLARAS</div>
+        <span class="action-priority prio-med">OPORTUNIDADE</span>
+      </div>
+    </div>
+    <div class="action-items">
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text"><strong>CPM de R$62,74 torna o orçamento de R$600/mês insuficiente.</strong> Com R$8/dia e CPM ~R$63, a loja gera apenas ~127 impressões/dia. Isso não é suficiente para criar awareness consistente.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text">Hook rate de 44.96% (maior da rede) confirma criativo de altíssima qualidade — o problema é audiência cara, não o conteúdo.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text">Avaliar aumento de orçamento para R$1.000/mês ou testar segmentações mais amplas para reduzir CPM.</div>
+      </div>
+    </div>
+    <div class="action-kpi-row">
+      <div class="action-kpi"><div class="action-kpi-label">CPM</div><div class="action-kpi-val" style="color:var(--vermelho)">R$62,74</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">HOOK</div><div class="action-kpi-val" style="color:var(--verde)">44.96%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">INVEST.</div><div class="action-kpi-val" style="color:var(--laranja)">R$600</div></div>
+    </div>
+  </div>
+
+  <!-- Lauro de Freitas -->
+  <div class="action-card medium">
+    <div class="action-header">
+      <span class="action-icon">🎣</span>
+      <div>
+        <div class="action-unit">BERRY'S LAURO DE FREITAS</div>
+        <span class="action-priority prio-med">INVESTIGAR</span>
+      </div>
+    </div>
+    <div class="action-items">
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text"><strong>Paradoxo hook/faturamento.</strong> 2° melhor hook rate da rede (29.31%) mas faturamento em apenas 49% da meta. O criativo atrai, mas há queda abrupta no hold (3.93%) — investigar se o problema está no criativo ou na loja.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet orange"></div>
+        <div class="action-text">Testar vídeos com maior retenção após os 3 primeiros segundos — a grande queda entre hook e hold indica que o criativo não entrega a promessa inicial.</div>
+      </div>
+    </div>
+    <div class="action-kpi-row">
+      <div class="action-kpi"><div class="action-kpi-label">HOOK</div><div class="action-kpi-val" style="color:var(--verde)">29.31%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">HOLD</div><div class="action-kpi-val" style="color:var(--vermelho)">3.93%</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">ATING.</div><div class="action-kpi-val" style="color:var(--vermelho)">49%</div></div>
+    </div>
+  </div>
+
+  <!-- Pixels -->
+  <div class="action-card low">
+    <div class="action-header">
+      <span class="action-icon">🔧</span>
+      <div>
+        <div class="action-unit">CONFIGURAÇÃO DE PIXEL</div>
+        <span class="action-priority prio-low">TÉCNICO</span>
+      </div>
+    </div>
+    <div class="action-items">
+      <div class="action-item">
+        <div class="action-bullet"></div>
+        <div class="action-text"><strong>13 unidades com pixel sem conversão rastreada.</strong> Sem dados de compra, é impossível calcular ROAS real ou otimizar campanhas de conversão com aprendizado de máquina.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet"></div>
+        <div class="action-text">Unidades com CTR alto mas faturamento baixo (Salvador, Maceió, Campinas) podem estar com ROAS real positivo sem saber. Confirmar integração do pixel ou configurar evento de compra via delivery.</div>
+      </div>
+      <div class="action-item">
+        <div class="action-bullet"></div>
+        <div class="action-text">Priorizar configuração em: Salvador (CTR 3.18%), Maceió (CTR 3.17%), Lauro de Freitas (CTR 4.61%).</div>
+      </div>
+    </div>
+    <div class="action-kpi-row">
+      <div class="action-kpi"><div class="action-kpi-label">SEM PIXEL</div><div class="action-kpi-val" style="color:var(--vermelho)">13 lojas</div></div>
+      <div class="action-kpi"><div class="action-kpi-label">COM PIXEL OK</div><div class="action-kpi-val" style="color:var(--verde)">1 loja</div></div>
+    </div>
+  </div>
+
+</div><!-- /action-grid -->
+</div><!-- /tab-plano -->
+
+<!-- ═════════════════════════ ABA 3 — ESTRUTURA TRÁFEGO ═══ -->
+<div id="tab-trafego" class="tab-pane">
+
+<div class="trafego-header">
+  <div class="trafego-title">ESTRUTURA DE TRÁFEGO — JUNHO/2026</div>
+  <div class="trafego-sub">Distribuição de orçamento por campanha · Todas as unidades Berry's Brasil</div>
+</div>
+
+<div class="section-title">Distribuição Padrão — Unidades R$ 1.000/mês</div>
+<div style="background:var(--branco);border-radius:14px;padding:18px 22px;border:1.5px solid var(--cinza-borda);margin-bottom:8px;font-size:12px;color:var(--texto-suave);line-height:1.7;box-shadow:0 2px 8px rgba(6,48,79,0.05)">
+  <strong style="color:var(--texto)">Base de cálculo:</strong> R$1.000 contratado → <strong style="color:var(--azul)">R$870 líquido após imposto Meta</strong> (~R$29/dia).
+  A distribuição abaixo é o padrão para a maioria das unidades. Unidades com orçamento diferente têm ajustes descritos abaixo.
+</div>
+
+<div class="budget-cards">
+  <div class="budget-card camp">
+    <div class="budget-label">🎉 Campanhas Temáticas</div>
+    <div class="budget-value" style="color:var(--azul)">R$ 240</div>
+    <div class="budget-day">≈ R$ 8/dia</div>
+    <div class="budget-desc">
+      • Dia dos Namorados<br>
+      • Copa do Mundo<br>
+      • Campanha de Inverno<br>
+      • Lançamento Junino
+    </div>
+  </div>
+  <div class="budget-card visit">
+    <div class="budget-label">👁️ Visitas ao Perfil</div>
+    <div class="budget-value" style="color:var(--verde)">R$ 300</div>
+    <div class="budget-day">≈ R$ 10/dia</div>
+    <div class="budget-desc">
+      Campanha de novos seguidores.<br>
+      Objetivo: crescimento de audiência orgânica e aumento de base para remarketing futuro.
+    </div>
+  </div>
+  <div class="budget-card l2p1">
+    <div class="budget-label">🔄 L2P1</div>
+    <div class="budget-value" style="color:var(--laranja)">R$ 100</div>
+    <div class="budget-day">Orçamento fixo</div>
+    <div class="budget-desc">
+      Campanha L2P1 (Lead to Purchase).<br>
+      Valor fixo independente do orçamento total da unidade.
+    </div>
+  </div>
+  <div class="budget-card flex">
+    <div class="budget-label">🚀 Delivery ou Evento</div>
+    <div class="budget-value" style="color:#9B59B6">R$ 230</div>
+    <div class="budget-day">≈ R$ 7,67/dia</div>
+    <div class="budget-desc">
+      Escolher <strong>UM</strong> dos dois:<br>
+      • Campanha de Delivery<br>
+      • Campanha de Evento local<br>
+      <em style="color:var(--vermelho)">Unidades &lt;R$1.000 não têm este bloco.</em>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Tabela Completa por Unidade</div>
+<div class="panel-full" style="padding:0;overflow:hidden;">
+  <div class="scroll-x">
+    <table class="trafego-table" id="trafego-table">
+      <thead><tr>
+        <th>UNIDADE</th>
+        <th>INVEST. CONTRAT.</th>
+        <th>LÍQUIDO (APÓS IMPOST.)</th>
+        <th>TEMÁTICAS</th>
+        <th>VISITAS PERFIL</th>
+        <th>L2P1</th>
+        <th>DELIVERY/EVENTO</th>
+        <th>TIER / OBS.</th>
+      </tr></thead>
+      <tbody id="trafego-body"></tbody>
+    </table>
+  </div>
+  <div class="legend-row" style="padding:16px 24px 20px;">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--azul)"></div>Berry's BR (Franqueadora)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E5F4FA;border:1px solid var(--azul)"></div>Berry's MOC (distribuição especial 60% delivery)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#FFF8F2;border:1px solid var(--laranja)"></div>Guanambi / Salinas — pós-inauguração, planejamento próprio</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#FDEEF2;border:1px solid var(--vermelho)"></div>Orçamento reduzido — sem delivery/evento</div>
+  </div>
+</div>
+
+<div class="section-title">Notas Estratégicas de Junho</div>
+<div class="grid-2col" style="margin-bottom:0">
+  <div class="panel">
+    <div class="panel-title">📌 Regras por Faixa de Orçamento</div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:12px;line-height:1.7;color:var(--texto-suave);">
+      <div style="padding:10px 14px;background:var(--cinza-bg);border-radius:8px;border-left:3px solid var(--vermelho)">
+        <strong style="color:var(--texto)">Abaixo de R$1.000 (R$600–R$700)</strong><br>
+        Seguem a estrutura padrão sem o bloco de Delivery/Evento. Foco em temáticas, visitas ao perfil e L2P1.
+      </div>
+      <div style="padding:10px 14px;background:var(--cinza-bg);border-radius:8px;border-left:3px solid var(--azul)">
+        <strong style="color:var(--texto)">R$1.000/mês (maioria das unidades)</strong><br>
+        Estrutura padrão completa. Escolher entre Delivery <em>ou</em> Evento no bloco de R$230.
+      </div>
+      <div style="padding:10px 14px;background:var(--cinza-bg);border-radius:8px;border-left:3px solid var(--verde)">
+        <strong style="color:var(--texto)">R$1.500 e R$2.000 (Salvador, Savassi, Maceió)</strong><br>
+        Podem rodar Delivery <em>e</em> Evento simultaneamente — não precisam escolher apenas um.
+      </div>
+      <div style="padding:10px 14px;background:var(--cinza-bg);border-radius:8px;border-left:3px solid var(--laranja)">
+        <strong style="color:var(--texto)">R$5.000 (Berry's MOC)</strong><br>
+        60% do orçamento na campanha de Delivery. Restante segue a estrutura padrão adaptada.
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">🌟 Unidades em Planejamento Especial</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="padding:14px;background:#FFF8F2;border-radius:10px;border:1.5px solid var(--laranja)">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--azul-escuro);margin-bottom:6px;">BERRY'S GUANAMBI</div>
+        <div style="font-size:11px;line-height:1.6;color:var(--texto-suave);">
+          Processo de <strong style="color:var(--texto)">pós-inauguração</strong>. Seguirá planejamento próprio de início de loja, focado em geração de awareness local intensivo e construção de base de seguidores. Não aplicar estrutura padrão.
+        </div>
+      </div>
+      <div style="padding:14px;background:#FFF8F2;border-radius:10px;border:1.5px solid var(--laranja)">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--azul-escuro);margin-bottom:6px;">BERRY'S SALINAS</div>
+        <div style="font-size:11px;line-height:1.6;color:var(--texto-suave);">
+          Processo de <strong style="color:var(--texto)">pós-inauguração</strong>. Mesmo contexto que Guanambi — planejamento próprio de lançamento. Foco em primeiras semanas de operação e conquista de audiência local.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-trafego -->
+
+</main>
+<footer>BERRY'S ICED FOOD · ANALYTICS DASHBOARD · META ADS + GESTÃO DE FRANQUIAS · MAIO–JUNHO 2026 · VALORES EXTRAÍDOS DOS PRINTS ORIGINAIS SEM INFERÊNCIA</footer>
+
+<script>
+// ── TABS ──
+function showTab(id){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── DATA ──
+const metaAds=[
+  {nome:"Berry's BR (Franqueadora)",inv:7305.29,imp:763176,ctr:2.03,cpc:0.47,cpm:9.57,compras:0,roas:0,hook:18.07,hold:8.32,freq:1.5,fat:null,meta_fat:null,ating:null},
+  {nome:"Berry's MOC",inv:4997.62,imp:971615,ctr:0.69,cpc:0.75,cpm:5.14,compras:360,roas:3.53,hook:3.88,hold:1.39,freq:6.6,fat:451188.69,meta_fat:500000,ating:90},
+  {nome:"Berry's Foz do Iguaçu",inv:1529.14,imp:630107,ctr:0.69,cpc:0.35,cpm:2.43,compras:0,roas:0,hook:3.60,hold:1.37,freq:2.2,fat:128434.68,meta_fat:180000,ating:71},
+  {nome:"Berry's Campinas",inv:965.98,imp:158127,ctr:2.53,cpc:0.24,cpm:6.11,compras:0,roas:0,hook:15.55,hold:4.51,freq:1.3,fat:57871.59,meta_fat:120000,ating:48},
+  {nome:"Berry's Salvador",inv:907.14,imp:252315,ctr:3.18,cpc:0.11,cpm:3.60,compras:0,roas:0,hook:17.26,hold:5.25,freq:1.5,fat:113043.19,meta_fat:140000,ating:81},
+  {nome:"Berry's LEM",inv:880.72,imp:368366,ctr:0.37,cpc:0.64,cpm:2.39,compras:0,roas:0,hook:2.79,hold:0.75,freq:2.4,fat:119049.04,meta_fat:120000,ating:99},
+  {nome:"Berry's Januária",inv:879.87,imp:136888,ctr:0.52,cpc:1.25,cpm:6.43,compras:0,roas:0,hook:6.10,hold:2.19,freq:1.9,fat:53494.66,meta_fat:80000,ating:67},
+  {nome:"Berry's Pirapora",inv:878.47,imp:132345,ctr:1.56,cpc:0.42,cpm:6.64,compras:0,roas:0,hook:15.68,hold:6.05,freq:2.2,fat:87209.48,meta_fat:100000,ating:87},
+  {nome:"Berry's Maceió",inv:748.83,imp:130396,ctr:3.17,cpc:0.18,cpm:5.74,compras:0,roas:0,hook:18.82,hold:8.06,freq:1.3,fat:41484.86,meta_fat:80000,ating:52},
+  {nome:"Berry's Aracaju",inv:745.07,imp:96301,ctr:1.34,cpc:0.58,cpm:7.74,compras:0,roas:0,hook:13.28,hold:3.66,freq:1.5,fat:89629.87,meta_fat:120000,ating:75},
+  {nome:"Berry's Balneário",inv:696.31,imp:155565,ctr:0.07,cpc:6.33,cpm:4.48,compras:0,roas:0,hook:11.67,hold:5.64,freq:2.1,fat:64667.20,meta_fat:140000,ating:46},
+  {nome:"Berry's Lauro de Freitas",inv:679.57,imp:57514,ctr:4.61,cpc:0.26,cpm:11.82,compras:0,roas:0,hook:29.31,hold:3.93,freq:1.4,fat:58798.25,meta_fat:120000,ating:49},
+  {nome:"Berry's Águas Claras",inv:624.47,imp:9954,ctr:2.88,cpc:2.18,cpm:62.74,compras:0,roas:0,hook:44.96,hold:11.40,freq:1.2,fat:61756.82,meta_fat:120000,ating:51},
+  {nome:"Berry's Indaiatuba",inv:537.03,imp:69420,ctr:2.45,cpc:0.32,cpm:7.74,compras:0,roas:0,hook:21.47,hold:4.82,freq:2.4,fat:100874.86,meta_fat:150000,ating:67},
+  {nome:"Berry's Vitória D.",inv:506.50,imp:302088,ctr:0.28,cpc:0.61,cpm:1.68,compras:0,roas:0,hook:10.18,hold:3.40,freq:1.6,fat:102200.37,meta_fat:120000,ating:85},
+  {nome:"Berry's Anápolis",inv:48.48,imp:26386,ctr:0.17,cpc:1.10,cpm:1.84,compras:1,roas:0.45,hook:0,hold:0,freq:1.0,fat:88832.75,meta_fat:120000,ating:74},
+];
+
+// Faturamento de todas as unidades da rede (exceto Bernardo)
+const faturamento=[
+  {nome:"Montes Claros Shopping",fat:164773.26,meta:160000,vendas:5626,ticket:29.29,ating:103,contrat:5000,metaKey:"Berry's MOC"},
+  {nome:"Montes Claros",fat:451188.69,meta:500000,vendas:11426,ticket:40.77,ating:90,contrat:5000,metaKey:"Berry's MOC"},
+  {nome:"Luiz Eduardo Magalhães",fat:119049.04,meta:120000,vendas:2358,ticket:50.49,ating:99,contrat:1000,metaKey:"Berry's LEM"},
+  {nome:"Pirapora",fat:87209.48,meta:100000,vendas:2081,ticket:42.21,ating:87,contrat:1000,metaKey:"Berry's Pirapora"},
+  {nome:"Conquista",fat:102200.37,meta:120000,vendas:2540,ticket:41.23,ating:85,contrat:1000,metaKey:null},
+  {nome:"Recife",fat:148905.37,meta:180000,vendas:3798,ticket:40.80,ating:81,contrat:1000,metaKey:null},
+  {nome:"Savassi",fat:131158.78,meta:160000,vendas:4000,ticket:33.15,ating:82,contrat:1500,metaKey:null},
+  {nome:"Salvador",fat:113043.19,meta:140000,vendas:3213,ticket:36.13,ating:81,contrat:2000,metaKey:"Berry's Salvador"},
+  {nome:"Aracaju",fat:89629.87,meta:120000,vendas:2093,ticket:43.41,ating:75,contrat:1000,metaKey:"Berry's Aracaju"},
+  {nome:"Anápolis",fat:88832.75,meta:120000,vendas:2150,ticket:42.33,ating:74,contrat:1000,metaKey:"Berry's Anápolis"},
+  {nome:"Foz do Iguaçu",fat:128434.68,meta:180000,vendas:2840,ticket:45.76,ating:71,contrat:1000,metaKey:"Berry's Foz do Iguaçu"},
+  {nome:"Uberaba",fat:85573.26,meta:120000,vendas:1630,ticket:47.87,ating:71,contrat:1000,metaKey:null},
+  {nome:"Indaiatuba",fat:100874.86,meta:150000,vendas:2131,ticket:47.59,ating:67,contrat:1000,metaKey:"Berry's Indaiatuba"},
+  {nome:"Januária",fat:53494.66,meta:80000,vendas:1616,ticket:33.33,ating:67,contrat:1000,metaKey:"Berry's Januária"},
+  {nome:"Porto Seguro",fat:89373.56,meta:150000,vendas:2645,ticket:34.29,ating:60,contrat:600,metaKey:null},
+  {nome:"Maceió",fat:41484.86,meta:80000,vendas:1348,ticket:30.84,ating:52,contrat:1500,metaKey:"Berry's Maceió"},
+  {nome:"Feira de Santana",fat:61651.31,meta:120000,vendas:1660,ticket:38.46,ating:51,contrat:700,metaKey:null},
+  {nome:"Águas Claras",fat:61756.82,meta:120000,vendas:1591,ticket:39.99,ating:51,contrat:600,metaKey:"Berry's Águas Claras"},
+  {nome:"Lauro de Freitas",fat:58798.25,meta:120000,vendas:1631,ticket:36.77,ating:49,contrat:1000,metaKey:"Berry's Lauro de Freitas"},
+  {nome:"Campinas",fat:57871.59,meta:120000,vendas:1382,ticket:43.18,ating:48,contrat:1000,metaKey:"Berry's Campinas"},
+  {nome:"Balneário",fat:64667.20,meta:140000,vendas:1612,ticket:40.70,ating:46,contrat:1000,metaKey:"Berry's Balneário"},
+  {nome:"Bocaiúva",fat:54093.94,meta:140000,vendas:1782,ticket:31.29,ating:39,contrat:1000,metaKey:null},
+  {nome:"Guanambi",fat:null,meta:null,vendas:null,ticket:null,ating:null,contrat:2000,metaKey:"Pós-inauguração"},
+  {nome:"Salinas",fat:null,meta:null,vendas:null,ticket:null,ating:null,contrat:1000,metaKey:"Pós-inauguração"},
+  {nome:"Janaúba",fat:null,meta:null,vendas:null,ticket:null,ating:null,contrat:1000,metaKey:null},
+  {nome:"Contagem",fat:null,meta:null,vendas:null,ticket:null,ating:null,contrat:1000,metaKey:null},
+];
+
+function diag(d){
+  if(d.roas>=3) return{label:"ROAS EXCELENTE",cls:"badge-green"};
+  if(d.ating>=95) return{label:"BATE META",cls:"badge-green"};
+  if(d.ctr>=3&&d.ating<60) return{label:"CTR OK / CONV. FALHA",cls:"badge-orange"};
+  if(d.hook>=20&&d.hold<4) return{label:"ATRAI / NÃO RETÉM",cls:"badge-orange"};
+  if(d.cpm>40) return{label:"CPM CRÍTICO",cls:"badge-red"};
+  if(d.ctr<0.2) return{label:"ENGAJ. MUITO BAIXO",cls:"badge-red"};
+  if(d.freq>=5) return{label:"SATURAÇÃO",cls:"badge-red"};
+  if(d.ating>=80) return{label:"ACIMA DA MÉDIA",cls:"badge-blue"};
+  if(d.fat===null) return{label:"CONTA INSTITUCIONAL",cls:"badge-gray"};
+  return{label:"EM DESENVOLVIMENTO",cls:"badge-gray"};
+}
+
+// ── BAR: INVEST ──
+const ic=document.getElementById('inv-chart');
+[...metaAds].sort((a,b)=>b.inv-a.inv).slice(0,10).forEach((d,_,arr)=>{
+  const p=(d.inv/arr[0].inv*100).toFixed(1);
+  const nm=d.nome.replace("Berry's ","");
+  ic.innerHTML+=`<div class="bar-item"><div class="bar-header"><span class="bar-name">${nm}</span><span class="bar-val">R$ ${d.inv.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div><div class="bar-track"><div class="bar-fill fill-blue" style="width:${p}%"></div></div></div>`;
+});
+
+// ── BAR: HOOK ──
+const hc=document.getElementById('hook-chart');
+[...metaAds].filter(d=>d.hook>0).sort((a,b)=>b.hook-a.hook).slice(0,10).forEach((d,_,arr)=>{
+  const pH=(d.hook/arr[0].hook*100).toFixed(1);
+  const pHo=(d.hold/arr[0].hook*100).toFixed(1);
+  const nm=d.nome.replace("Berry's ","");
+  hc.innerHTML+=`<div class="bar-item"><div class="bar-header"><span class="bar-name">${nm}</span><span style="font-size:11px;font-weight:700"><span style="color:var(--azul)">${d.hook}%</span> <span style="color:var(--texto-suave);font-weight:400">hook</span> · <span style="color:var(--verde)">${d.hold}%</span> <span style="color:var(--texto-suave);font-weight:400">hold</span></span></div><div class="bar-track" style="height:6px;margin-bottom:2px"><div class="bar-fill fill-blue" style="width:${pH}%"></div></div><div class="bar-track" style="height:4px"><div class="bar-fill fill-green" style="width:${pHo}%"></div></div></div>`;
+});
+
+// ── CROSS TABLE ──
+const tb=document.getElementById('cross-tbody');
+[...metaAds].sort((a,b)=>{
+  if(a.ating===null) return 1; if(b.ating===null) return -1; return b.ating-a.ating;
+}).forEach(d=>{
+  const dg=diag(d);
+  const ac=d.ating===null?'var(--texto-suave)':d.ating>=90?'var(--verde)':d.ating>=70?'var(--azul)':d.ating>=50?'var(--laranja)':'var(--vermelho)';
+  const fatD=d.fat!==null?'R$ '+d.fat.toLocaleString('pt-BR',{minimumFractionDigits:2}):'—';
+  const metaD=d.meta_fat!==null?'R$ '+(d.meta_fat/1000).toFixed(0)+'k':'—';
+  const atingD=d.ating!==null?`<span style="font-weight:800;color:${ac}">${d.ating}%</span>`:'—';
+  const nm=d.nome.replace("Berry's ","");
+  tb.innerHTML+=`<tr>
+    <td><strong>${nm}</strong></td>
+    <td>R$ ${d.inv.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+    <td>${d.imp.toLocaleString('pt-BR')}</td>
+    <td style="color:${d.ctr>=2?'var(--verde)':d.ctr<0.5?'var(--vermelho)':'var(--texto)'}">${d.ctr}%</td>
+    <td>R$ ${d.cpc.toFixed(2)}</td>
+    <td style="color:${d.cpm>30?'var(--vermelho)':'var(--texto)'}">R$ ${d.cpm.toFixed(2)}</td>
+    <td style="color:${d.hook>=20?'var(--verde)':d.hook<5?'var(--vermelho)':'var(--texto)'}">${d.hook}%</td>
+    <td style="color:${d.hold>=6?'var(--verde)':d.hold<2?'var(--vermelho)':'var(--texto)'}">${d.hold}%</td>
+    <td style="color:${d.freq>=5?'var(--vermelho)':'var(--texto)'}">${d.freq}x</td>
+    <td style="color:${d.compras>0?'var(--verde)':'var(--texto-suave)'}">${d.compras}</td>
+    <td style="color:${d.roas>=3?'var(--verde)':d.roas>0?'var(--laranja)':'var(--texto-suave)'}">${d.roas>0?d.roas+'x':'—'}</td>
+    <td style="font-weight:700">${fatD}</td>
+    <td style="color:var(--texto-suave)">${metaD}</td>
+    <td>${atingD}</td>
+    <td><span class="badge ${dg.cls}">${dg.label}</span></td>
+  </tr>`;
+});
+
+// ── INSIGHTS ──
+const ins=[
+  {icon:"🇧🇷",unit:"BERRY'S BR — FRANQUEADORA",tag:"CONTA INSTITUCIONAL",tagCls:"tag-ok",text:"Maior investimento da rede (R$7.305 — 32% do total). Com CTR 2.03% e hook 18.07%, os criativos de captação de franqueados performam acima da média. ROAS zero é esperado nesta conta — a métrica relevante é CPL (custo por lead de franqueado). Hold rate 8.32% indica vídeos bem estruturados para o público investidor.",m:[{l:"INVEST.",v:"R$7.305",c:"var(--azul)"},{l:"CTR",v:"2.03%",c:"var(--verde)"},{l:"HOOK",v:"18.07%",c:"var(--verde)"}]},
+  {icon:"📉",unit:"MONTES CLAROS (MOC)",tag:"ROAS EM QUEDA",tagCls:"tag-warn",text:"ROAS caiu de >5x no Q1/2026 para 3.53x — o CPA subiu de ~R$8–10 para R$13,88. Meta interna é ROAS ≥ 6x. Frequência de 6.6x indica saturação total de audiência. Ação imediata: trocar campanha de vendas e renovar criativos. A conta representa R$615k de faturamento combinado entre as duas lojas MOC.",m:[{l:"ROAS ATUAL",v:"3.53x",c:"var(--vermelho)"},{l:"ROAS Q1",v:">5x",c:"var(--verde)"},{l:"META",v:"≥ 6x",c:"var(--azul)"}]},
+  {icon:"⚡",unit:"SALVADOR",tag:"EFICIÊNCIA MÁXIMA",tagCls:"tag-ok",text:"CTR 3.18% com CPC R$0,11 — a melhor eficiência de clique da rede. CPM R$3,60 = audiência barata e bem segmentada. Faturamento 81% da meta com apenas R$907 investidos. Pixel sem conversões — provável erro de configuração. Corrigir o tracking pode revelar ROAS excelente.",m:[{l:"CTR",v:"3.18%",c:"var(--verde)"},{l:"CPC",v:"R$0,11",c:"var(--verde)"},{l:"ATING.",v:"81%",c:"var(--azul)"}]},
+  {icon:"🚨",unit:"BALNEÁRIO CAMBORIÚ",tag:"ALARME VERMELHO",tagCls:"tag-warn",text:"CTR 0.07% é o mais baixo da rede. Para cada 1.000 impressões, apenas 1 clique. CPC R$6,33: com R$29/dia, a loja gera menos de 5 cliques diários. Faturamento 46% da meta. Criativo genérico vs. público premium. Revisão total urgente.",m:[{l:"CTR",v:"0.07%",c:"var(--vermelho)"},{l:"CPC",v:"R$6,33",c:"var(--vermelho)"},{l:"ATING.",v:"46%",c:"var(--vermelho)"}]},
+  {icon:"💎",unit:"ÁGUAS CLARAS",tag:"CPM CRÍTICO",tagCls:"tag-warn",text:"CPM R$62,74 é 10× a média. Audiência de Brasília/DF é cara. Hook 44.96% (maior da rede) confirma criativo excepcional — o problema é audiência, não conteúdo. Com R$600/mês e CPM ~R$63, gera apenas ~127 impressões/dia. Avaliar aumento de orçamento.",m:[{l:"CPM",v:"R$62,74",c:"var(--vermelho)"},{l:"HOOK",v:"44.96%",c:"var(--verde)"},{l:"ATING.",v:"51%",c:"var(--laranja)"}]},
+  {icon:"🎣",unit:"LAURO DE FREITAS",tag:"ATRAI / NÃO CONVERTE",tagCls:"tag-alert",text:"Hook 29.31% (2° maior) — o criativo para o scroll. Porém hold rate cai para 3.93%: não sustenta atenção após o início. Faturamento 49% da meta. O anúncio faz a promessa mas não a entrega — revisar narrativa do criativo.",m:[{l:"HOOK",v:"29.31%",c:"var(--verde)"},{l:"HOLD",v:"3.93%",c:"var(--laranja)"},{l:"ATING.",v:"49%",c:"var(--vermelho)"}]},
+  {icon:"🎯",unit:"LUÍS EDUARDO MAGALHÃES",tag:"META ADS ABAIXO DO POTENCIAL",tagCls:"tag-alert",text:"99% da meta com R$880 investidos, mas CTR 0.37% e hook 2.79% são dos piores. A loja opera quase independente do tráfego pago. Ticket R$50,49 (mais alto entre as unidades com Meta Ads). Melhorar criativos pode levar a loja a superar 120% da meta.",m:[{l:"ATING.",v:"99%",c:"var(--verde)"},{l:"HOOK",v:"2.79%",c:"var(--vermelho)"},{l:"TICKET",v:"R$50,49",c:"var(--azul)"}]},
+  {icon:"🔍",unit:"MACEIÓ",tag:"PARADOXO DE CONVERSÃO",tagCls:"tag-warn",text:"CTR 3.17% e hook 18.82% — público engajado e criativo atrativo. Faturamento em apenas 52% da meta. Alto interesse online, baixo resultado físico. Problema estrutural da praça (localização no shopping, mix, concorrência), não nos anúncios.",m:[{l:"CTR",v:"3.17%",c:"var(--verde)"},{l:"HOLD",v:"8.06%",c:"var(--azul)"},{l:"ATING.",v:"52%",c:"var(--vermelho)"}]},
+  {icon:"📦",unit:"FOZ DO IGUAÇU",tag:"VOLUME SEM RETORNO",tagCls:"tag-alert",text:"2° maior investimento individual (R$1.529) com 630k impressões — 71% da meta. CTR 0.69% e hook 3.60% indicam criativos genéricos. Cidade com alto fluxo turístico que não está sendo capturado. Estratégia sazonal/turística pode superar campanhas genéricas.",m:[{l:"INVEST.",v:"R$1.529",c:"var(--laranja)"},{l:"IMPRESSÕES",v:"630k",c:"var(--azul)"},{l:"ATING.",v:"71%",c:"var(--laranja)"}]},
+];
+const ig=document.getElementById('insights-grid');
+ins.forEach(i=>{
+  ig.innerHTML+=`<div class="insight-card"><div class="insight-header"><span class="insight-icon">${i.icon}</span><div><div class="insight-unit">${i.unit}</div><div class="insight-tag ${i.tagCls}">${i.tag}</div></div></div><div class="insight-text">${i.text}</div><div class="insight-metric">${i.m.map(m=>`<div class="im-item"><div class="im-label">${m.l}</div><div class="im-value" style="color:${m.c}">${m.v}</div></div>`).join('')}</div></div>`;
+});
+
+// ── SCATTER ──
+window.addEventListener('load',()=>{
+  const cv=document.getElementById('scatter-canvas');
+  if(!cv) return;
+  cv.width=cv.parentElement.clientWidth||900; cv.height=300;
+  const ctx=cv.getContext('2d');
+  const pad={t:28,r:20,b:48,l:55};
+  const W=cv.width-pad.l-pad.r, H=cv.height-pad.t-pad.b;
+  ctx.fillStyle='#F0F6FA'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle='rgba(6,48,79,0.07)'; ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+(H/5)*i; ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+W,y); ctx.stroke();
+    const x=pad.l+(W/5)*i; ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+H); ctx.stroke();
+  }
+  const mX=pad.l+(2/5)*W, mY=pad.t+H*(1-70/100);
+  ctx.strokeStyle='rgba(34,168,214,0.3)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(mX,pad.t); ctx.lineTo(mX,pad.t+H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l,mY); ctx.lineTo(pad.l+W,mY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font='9px Montserrat'; ctx.fillStyle='rgba(6,48,79,0.18)';
+  ctx.fillText('CTR ALTO / META ALTA',mX+6,pad.t+13);
+  ctx.fillText('CTR BAIXO / META ALTA',pad.l+4,pad.t+13);
+  ctx.fillText('CTR ALTO / META BAIXA',mX+6,pad.t+H-6);
+  ctx.fillText('CTR BAIXO / META BAIXA',pad.l+4,pad.t+H-6);
+  ctx.fillStyle='rgba(6,48,79,0.35)'; ctx.font='10px Montserrat';
+  ctx.fillText('CTR (%)',pad.l+W/2-15,pad.t+H+40);
+  ctx.save(); ctx.translate(13,pad.t+H/2); ctx.rotate(-Math.PI/2); ctx.fillText('% Ating. Meta',-30,0); ctx.restore();
+  ctx.fillStyle='rgba(6,48,79,0.3)'; ctx.font='9px Montserrat';
+  [0,1,2,3,4,5].forEach(v=>ctx.fillText(v+'%',pad.l+(v/5)*W-5,pad.t+H+16));
+  [0,20,40,60,80,100].forEach(v=>ctx.fillText(v,pad.l-26,pad.t+H-(v/100)*H+4));
+  const filtered=metaAds.filter(d=>d.ating!==null);
+  const mInv=Math.max(...filtered.map(d=>d.inv));
+  filtered.forEach(d=>{
+    const x=pad.l+(Math.min(d.ctr,5)/5)*W;
+    const y=pad.t+H-(d.ating/100)*H;
+    const r=7+(d.inv/mInv)*20;
+    const col=d.ating>=90?'#00B87C':d.ating>=70?'#22A8D6':d.ating>=50?'#F07A2A':'#E8385A';
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=col+'28'; ctx.fill();
+    ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
+    const sh=d.nome.replace("Berry's ","").split(' ')[0];
+    ctx.font='bold 9px Montserrat'; ctx.fillStyle='#06304F';
+    ctx.fillText(sh,x-ctx.measureText(sh).width/2,y-r-4);
+  });
+  const lx=pad.l+W-165,ly=pad.t+10;
+  [['≥ 90%','#00B87C'],['≥ 70%','#22A8D6'],['≥ 50%','#F07A2A'],['< 50%','#E8385A']].forEach(([l,c],i)=>{
+    ctx.beginPath(); ctx.arc(lx,ly+i*16,5,0,Math.PI*2); ctx.fillStyle=c; ctx.fill();
+    ctx.font='9px Montserrat'; ctx.fillStyle='rgba(6,48,79,0.45)';
+    ctx.fillText('Ating. '+l,lx+10,ly+i*16+3);
+  });
+});
+
+// ── RANKING ──
+const rb=document.getElementById('ranking-body');
+[...faturamento].sort((a,b)=>{
+  if(a.ating===null&&b.ating===null) return 0;
+  if(a.ating===null) return 1; if(b.ating===null) return -1;
+  return b.ating-a.ating;
+}).forEach((d,i)=>{
+  const hasFat=d.fat!==null;
+  const ac=!hasFat?'var(--texto-suave)':d.ating>=100?'var(--verde)':d.ating>=85?'var(--azul)':d.ating>=70?'var(--laranja)':'var(--vermelho)';
+  const dc=!hasFat?'dot-gray':d.ating>=100?'dot-green':d.ating>=85?'dot-blue':d.ating>=70?'dot-orange':'dot-red';
+  const isSpec=d.metaKey==="Pós-inauguração";
+  const tagHtml=isSpec?'<span class="badge" style="background:#F3EEF9;color:#9B59B6">PÓS-INAUG.</span>':
+    d.metaKey?`<span class="badge badge-blue">${d.metaKey.replace("Berry's ","")}</span>`:
+    '<span style="color:var(--texto-suave);font-size:10px">—</span>';
+  const pw=hasFat?Math.min(d.ating,100):0;
+  const pc=hasFat?(d.ating>=100?'var(--verde)':d.ating>=70?'var(--azul)':'var(--laranja)'):'var(--cinza-borda)';
+  rb.innerHTML+=`<tr>
+    <td style="font-weight:800;color:var(--texto-suave)">${i+1}°</td>
+    <td style="font-weight:700">${d.nome}</td>
+    <td style="font-weight:700;color:var(--azul-escuro)">${hasFat?'R$ '+d.fat.toLocaleString('pt-BR',{minimumFractionDigits:2}):'<span style="color:var(--texto-suave)">Sem dados</span>'}</td>
+    <td style="color:var(--texto-suave)">${hasFat?'R$ '+(d.meta/1000).toFixed(0)+'k':'—'}</td>
+    <td>${hasFat?`<span style="font-weight:800;color:${ac}">${d.ating}%</span><span class="prog-wrap"><span class="prog-fill" style="width:${pw}%;background:${pc}"></span></span>`:'<span style="color:var(--texto-suave)">—</span>'}</td>
+    <td>${hasFat?d.vendas.toLocaleString('pt-BR'):'—'}</td>
+    <td>${hasFat?'R$ '+d.ticket.toFixed(2):'—'}</td>
+    <td>R$ ${d.contrat.toLocaleString('pt-BR')}</td>
+    <td>${hasFat?`<span class="dot ${dc}"></span>${d.ating>=100?'Bate meta':d.ating>=85?'Acima 85%':d.ating>=70?'Em desenvolvimento':'Abaixo da meta'}`:'<span class="dot dot-gray"></span>'+( isSpec?'Pós-inauguração':'Sem dados')}</td>
+  </tr>`;
+});
+
+// ── ESTRUTURA TRÁFEGO ──
+const trafego=[
+  {nome:"Berry's BR (Franqueadora)",contrat:8000,tipo:"br"},
+  {nome:"Berry's MOC",contrat:5000,tipo:"moc"},
+  {nome:"Guanambi",contrat:2000,tipo:"spec"},
+  {nome:"Salvador",contrat:2000,tipo:"alta"},
+  {nome:"Savassi",contrat:1500,tipo:"alta"},
+  {nome:"Maceió",contrat:1500,tipo:"alta"},
+  {nome:"Uberaba",contrat:1000,tipo:"std"},
+  {nome:"Campinas",contrat:1000,tipo:"std"},
+  {nome:"Luiz Eduardo Magalhães",contrat:1000,tipo:"std"},
+  {nome:"Januária",contrat:1000,tipo:"std"},
+  {nome:"Anápolis",contrat:1000,tipo:"std"},
+  {nome:"Balneário",contrat:1000,tipo:"std"},
+  {nome:"Aracaju",contrat:1000,tipo:"std"},
+  {nome:"Bocaiúva",contrat:1000,tipo:"std"},
+  {nome:"Lauro de Freitas",contrat:1000,tipo:"std"},
+  {nome:"Pirapora",contrat:1000,tipo:"std"},
+  {nome:"Indaiatuba",contrat:1000,tipo:"std"},
+  {nome:"Recife",contrat:1000,tipo:"std"},
+  {nome:"Salinas",contrat:1000,tipo:"spec"},
+  {nome:"Janaúba",contrat:1000,tipo:"std"},
+  {nome:"Contagem",contrat:1000,tipo:"std"},
+  {nome:"Conquista",contrat:1000,tipo:"std"},
+  {nome:"Feira de Santana",contrat:700,tipo:"red"},
+  {nome:"Águas Claras",contrat:600,tipo:"red"},
+  {nome:"Porto Seguro",contrat:600,tipo:"red"},
+];
+
+function calcTrafego(d){
+  const liq=Math.round(d.contrat*0.87);
+  if(d.tipo==="br") return {liq,tematica:"—",visitas:"—",l2p1:"—",delivery:"—",obs:"Conta franqueadora — planejamento próprio"};
+  if(d.tipo==="spec") return {liq,tematica:"—",visitas:"—",l2p1:"—",delivery:"—",obs:"Pós-inauguração — planejamento próprio"};
+  if(d.tipo==="moc"){
+    const deliv=Math.round(liq*0.60);
+    const resto=liq-deliv;
+    const l2p1=100;
+    const visit=Math.round((resto-l2p1)*0.40);
+    const tematica=resto-l2p1-visit;
+    return {liq,tematica:'R$ '+tematica,visitas:'R$ '+visit,l2p1:'R$ '+l2p1,delivery:'R$ '+deliv+' (60%)',obs:"60% no delivery"};
+  }
+  if(d.tipo==="alta"){
+    return {liq,tematica:"R$ 240",visitas:"R$ 300",l2p1:"R$ 100",delivery:"R$ "+Math.round(liq-640)+" (delivery + evento)",obs:"Delivery e evento simultâneos"};
+  }
+  if(d.tipo==="red"){
+    return {liq,tematica:"R$ "+Math.round(liq*0.28),visitas:"R$ "+Math.round(liq*0.35),l2p1:"R$ 100",delivery:"—",obs:"Sem delivery/evento"};
+  }
+  // std 1000
+  return {liq,tematica:"R$ 240",visitas:"R$ 300",l2p1:"R$ 100",delivery:"R$ 230 (um: delivery ou evento)",obs:"Escolher delivery ou evento"};
+}
+
+const tb2=document.getElementById('trafego-body');
+trafego.forEach(d=>{
+  const c=calcTrafego(d);
+  let tierLabel,tierCls;
+  if(d.contrat===8000){tierLabel="R$8.000 — BR";tierCls="tier-5k";}
+  else if(d.contrat===5000){tierLabel="R$5.000 — MOC";tierCls="tier-5k";}
+  else if(d.contrat===2000){tierLabel="R$2.000";tierCls="tier-2k";}
+  else if(d.contrat===1500){tierLabel="R$1.500";tierCls="tier-15k";}
+  else if(d.contrat===1000){tierLabel="R$1.000";tierCls="tier-1k";}
+  else if(d.contrat===700){tierLabel="R$700";tierCls="tier-700";}
+  else{tierLabel="R$"+d.contrat;tierCls="tier-600";}
+
+  let rowClass="";
+  if(d.tipo==="moc") rowClass="t-row-moc";
+  else if(d.tipo==="spec") rowClass="t-row-special";
+
+  tb2.innerHTML+=`<tr class="${rowClass}">
+    <td style="font-weight:700">${d.nome}</td>
+    <td class="num">R$ ${d.contrat.toLocaleString('pt-BR')}</td>
+    <td class="num" style="color:var(--azul)">R$ ${c.liq.toLocaleString('pt-BR')}</td>
+    <td class="num" style="color:var(--azul)">${c.tematica}</td>
+    <td class="num" style="color:var(--verde)">${c.visitas}</td>
+    <td class="num" style="color:var(--laranja)">${c.l2p1}</td>
+    <td class="num" style="color:#9B59B6">${c.delivery}</td>
+    <td><span class="tier-badge ${tierCls}">${tierLabel}</span> <span style="font-size:10px;color:var(--texto-suave)">${c.obs}</span></td>
+  </tr>`;
+});
+</script>
+</body>
+</html>
